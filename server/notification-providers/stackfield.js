@@ -23,8 +23,16 @@ class Stackfield extends NotificationProvider {
 
             textMsg += `\n${msg}`;
 
+            // Include timestamp to provide useful context and ensure message uniqueness.
+            // Stackfield API rejects duplicate messages, so including the time
+            // prevents notifications from being dropped when a monitor changes
+            // status multiple times.
+            if (heartbeatJSON && heartbeatJSON["localDateTime"]) {
+                textMsg += `\nTime (${heartbeatJSON["timezone"]}): ${heartbeatJSON["localDateTime"]}`;
+            }
+
             const baseURL = await setting("primaryBaseURL");
-            if (baseURL) {
+            if (baseURL && monitorJSON) {
                 textMsg += `\n${baseURL + getMonitorRelativeURL(monitorJSON.id)}`;
             }
 
